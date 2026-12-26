@@ -1,0 +1,18 @@
+[language-server.nuni]
+command = "nuni"
+args = ["lsp"]
+
+[[language]]
+name = "nuni"
+scope = "source.nuni"
+injection-regex = "^nuni$"
+file-types = ["nuni"]
+roots = ["nuni.toml"]
+comment-token = "--"
+block-comment-tokens = { start = "{-", end = "-}" }
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["nuni"]
+
+[[grammar]]
+name = "nuni"
+source = { git = "https://github.com/nuni-lang/tree-sitter-nuni", rev = "master" }

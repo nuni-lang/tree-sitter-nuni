@@ -1,0 +1,5 @@
+/build/
+/target/
+*.so
+*.wasm
+__pycache__/

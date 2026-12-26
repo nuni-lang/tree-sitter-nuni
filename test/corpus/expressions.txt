@@ -1,0 +1,136 @@
+====================
+operators, calls and negation
+====================
+
+x = a - b + f -1 -y |> g (-z) (+) .name r.a.b M.c
+y = -x
+z = a-b
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (binary
+      (variable
+        (lower_name))
+      (operator)
+      (variable
+        (lower_name))
+      (operator)
+      (call
+        function: (variable
+          (lower_name))
+        argument: (negation
+          (integer))
+        argument: (negation
+          (variable
+            (lower_name))))
+      (operator)
+      (call
+        function: (variable
+          (lower_name))
+        argument: (parenthesized
+          (negation
+            (variable
+              (lower_name))))
+        argument: (operator_reference
+          (operator))
+        argument: (accessor
+          (field_name))
+        argument: (access
+          record: (access
+            record: (variable
+              (lower_name))
+            field: (field_name))
+          field: (field_name))
+        argument: (variable
+          (qualifier)
+          (lower_name)))))
+  (value_declaration
+    name: (lower_name)
+    body: (negation
+      (variable
+        (lower_name))))
+  (value_declaration
+    name: (lower_name)
+    body: (binary
+      (variable
+        (lower_name))
+      (operator)
+      (variable
+        (lower_name)))))
+
+====================
+literals
+====================
+
+x = [ 1, 0xFF, 1.5e-3, 'a', '\n', "a\u{1F600}-- b", """a "quoted" {- word""" ]
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (list
+      (integer)
+      (integer)
+      (float)
+      (char)
+      (char
+        (escape))
+      (string
+        (escape))
+      (string))))
+
+====================
+records
+====================
+
+x = { r | a = 1, b = {} }
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (record_update
+      record: (variable
+        (lower_name))
+      (field
+        name: (field_name)
+        value: (integer))
+      (field
+        name: (field_name)
+        value: (record)))))
+
+====================
+a lambda goes on to the end
+====================
+
+x = f <| \( a, b ) { c } -> a + b
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (binary
+      (variable
+        (lower_name))
+      (operator)
+      (lambda
+        parameter: (tuple_pattern
+          (variable_pattern
+            (lower_name))
+          (variable_pattern
+            (lower_name)))
+        parameter: (record_pattern
+          (variable_pattern
+            (lower_name)))
+        body: (binary
+          (variable
+            (lower_name))
+          (operator)
+          (variable
+            (lower_name)))))))

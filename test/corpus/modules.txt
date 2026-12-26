@@ -1,0 +1,80 @@
+====================
+header, imports and exposing
+====================
+
+module A.B exposing (one, Two(..), Three, (+))
+
+{-| The module. -}
+
+import C
+import D.E as F exposing (..)
+
+
+one = 1
+
+---
+
+(source_file
+  (module_header
+    name: (module_name
+      (upper_name)
+      (upper_name))
+    exposing: (exposing_list
+      (exposed_value
+        (lower_name))
+      (exposed_type
+        (upper_name))
+      (exposed_type
+        (upper_name))
+      (exposed_operator
+        (operator))))
+  (doc_comment)
+  (import
+    name: (module_name
+      (upper_name)))
+  (import
+    name: (module_name
+      (upper_name)
+      (upper_name))
+    alias: (upper_name)
+    exposing: (exposing_list))
+  (value_declaration
+    name: (lower_name)
+    body: (integer)))
+
+====================
+words of the grammar as names
+====================
+
+type =
+    1
+
+
+import : Int
+import =
+    { type = 1, if = 2, alias = 3 }.if
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (integer))
+  (type_annotation
+    name: (lower_name)
+    type: (type_name
+      (upper_name)))
+  (value_declaration
+    name: (lower_name)
+    body: (access
+      record: (record
+        (field
+          name: (field_name)
+          value: (integer))
+        (field
+          name: (field_name)
+          value: (integer))
+        (field
+          name: (field_name)
+          value: (integer)))
+      field: (field_name))))

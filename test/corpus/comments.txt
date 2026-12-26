@@ -1,0 +1,14 @@
+====================
+nested
+====================
+
+a = {- 1 {- 2 -} 3 -} 4 -- 5
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    (block_comment)
+    body: (integer))
+  (line_comment))

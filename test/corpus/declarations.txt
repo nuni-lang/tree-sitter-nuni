@@ -1,0 +1,226 @@
+====================
+types
+====================
+
+type alias Named a =
+    { a | name : String }
+
+
+type Tree a
+    = Leaf
+    | Node (Tree a) a (Tree a)
+    deriving (Ord, Encode)
+
+---
+
+(source_file
+  (type_alias
+    name: (upper_name)
+    variable: (lower_name)
+    type: (record_type
+      base: (type_variable
+        (lower_name))
+      (field_type
+        name: (field_name)
+        type: (type_name
+          (upper_name)))))
+  (custom_type
+    name: (upper_name)
+    variable: (lower_name)
+    (variant
+      name: (upper_name))
+    (variant
+      name: (upper_name)
+      argument: (parenthesized_type
+        (type_application
+          constructor: (type_name
+            (upper_name))
+          argument: (type_variable
+            (lower_name))))
+      argument: (type_variable
+        (lower_name))
+      argument: (parenthesized_type
+        (type_application
+          constructor: (type_name
+            (upper_name))
+          argument: (type_variable
+            (lower_name)))))
+    (deriving
+      class: (type_name
+        (upper_name))
+      class: (type_name
+        (upper_name)))))
+
+====================
+classes and instances
+====================
+
+class Eq a => Ord a where
+    compare : a -> a -> Order
+
+    less : a -> a -> Bool
+    less a b =
+        compare a b == LT
+
+
+instance (Ord a, Ord b) => Ord (Pair a b) where
+    compare = comparePairs
+
+
+instance Num Vector
+
+---
+
+(source_file
+  (class_declaration
+    (context
+      (constraint
+        class: (type_name
+          (upper_name))
+        argument: (type_variable
+          (lower_name))))
+    name: (upper_name)
+    variable: (lower_name)
+    (type_annotation
+      name: (lower_name)
+      type: (function_type
+        (type_variable
+          (lower_name))
+        (type_variable
+          (lower_name))
+        (type_name
+          (upper_name))))
+    (type_annotation
+      name: (lower_name)
+      type: (function_type
+        (type_variable
+          (lower_name))
+        (type_variable
+          (lower_name))
+        (type_name
+          (upper_name))))
+    (value_declaration
+      name: (lower_name)
+      parameter: (variable_pattern
+        (lower_name))
+      parameter: (variable_pattern
+        (lower_name))
+      body: (binary
+        (call
+          function: (variable
+            (lower_name))
+          argument: (variable
+            (lower_name))
+          argument: (variable
+            (lower_name)))
+        (operator)
+        (constructor
+          (upper_name)))))
+  (instance_declaration
+    (context
+      (constraint
+        class: (type_name
+          (upper_name))
+        argument: (type_variable
+          (lower_name)))
+      (constraint
+        class: (type_name
+          (upper_name))
+        argument: (type_variable
+          (lower_name))))
+    head: (constraint
+      class: (type_name
+        (upper_name))
+      argument: (parenthesized_type
+        (type_application
+          constructor: (type_name
+            (upper_name))
+          argument: (type_variable
+            (lower_name))
+          argument: (type_variable
+            (lower_name)))))
+    (value_declaration
+      name: (lower_name)
+      body: (variable
+        (lower_name))))
+  (instance_declaration
+    head: (constraint
+      class: (type_name
+        (upper_name))
+      argument: (type_name
+        (upper_name)))))
+
+====================
+contexts
+====================
+
+f : (Eq a, Describe b) => a -> ( a, b ) -> m (List b)
+f a ( _, b ) = b
+
+---
+
+(source_file
+  (type_annotation
+    name: (lower_name)
+    type: (context
+      (constraint
+        class: (type_name
+          (upper_name))
+        argument: (type_variable
+          (lower_name)))
+      (constraint
+        class: (type_name
+          (upper_name))
+        argument: (type_variable
+          (lower_name))))
+    type: (function_type
+      (type_variable
+        (lower_name))
+      (tuple_type
+        (type_variable
+          (lower_name))
+        (type_variable
+          (lower_name)))
+      (type_application
+        constructor: (type_variable
+          (lower_name))
+        argument: (parenthesized_type
+          (type_application
+            constructor: (type_name
+              (upper_name))
+            argument: (type_variable
+              (lower_name)))))))
+  (value_declaration
+    name: (lower_name)
+    parameter: (variable_pattern
+      (lower_name))
+    parameter: (tuple_pattern
+      (wildcard)
+      (variable_pattern
+        (lower_name)))
+    body: (variable
+      (lower_name))))
+
+====================
+a comment between two declarations belongs to neither
+====================
+
+a = 1
+
+
+-- b
+b =
+    -- in b
+    2
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (integer))
+  (line_comment)
+  (value_declaration
+    name: (lower_name)
+    (line_comment)
+    body: (integer)))

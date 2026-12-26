@@ -1,0 +1,83 @@
+====================
+the declarations after it stay whole
+====================
+
+a =
+    if b then
+        1
+
+
+b =
+    let
+        c =
+    in
+    c
+
+
+d =
+
+
+e = 1
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (if
+      condition: (variable
+        (lower_name))
+      then: (integer)))
+  (value_declaration
+    name: (lower_name)
+    body: (let
+      (value_declaration
+        name: (lower_name))
+      body: (variable
+        (lower_name))))
+  (value_declaration
+    name: (lower_name))
+  (value_declaration
+    name: (lower_name)
+    body: (integer)))
+
+====================
+blocks without their first line
+====================
+
+f x =
+    case x of
+
+
+g =
+    do
+        a <-
+        b <- c
+
+
+h = 1
+
+---
+
+(source_file
+  (value_declaration
+    (lower_name)
+    (variable_pattern
+      (lower_name))
+    (case
+      (variable
+        (lower_name))))
+  (value_declaration
+    (lower_name)
+    (do
+      (bind
+        (variable_pattern
+          (lower_name)))
+      (bind
+        (variable_pattern
+          (lower_name))
+        (variable
+          (lower_name)))))
+  (value_declaration
+    (lower_name)
+    (integer)))

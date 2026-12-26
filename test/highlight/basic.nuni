@@ -1,0 +1,43 @@
+module Main exposing (main)
+-- <- keyword
+--     ^ module
+--          ^ keyword
+--                    ^ function
+
+import Json.Decode as Decode exposing (Decoder)
+-- <- keyword
+--     ^ module
+--          ^ module
+--                 ^ keyword
+--                    ^ module
+--                                     ^ type
+
+
+type alias Named a =
+-- <- keyword
+--   ^ keyword
+--         ^ type
+--               ^ type.parameter
+    { a | type : String }
+--    ^ type.parameter
+--        ^ property
+--               ^ type
+
+
+type : Int
+-- <- function
+type =
+-- <- function
+    case { port = 1 }.port of
+--  ^ keyword
+--         ^ property
+--                    ^ property
+        Just as_ ->
+--      ^ constructor
+--           ^ variable.parameter
+            Decode.map -x "\n"
+--          ^ module
+--                 ^ function.call
+--                     ^ operator
+--                        ^ string
+--                         ^ string.escape

@@ -1,0 +1,185 @@
+====================
+case in case
+====================
+
+f x =
+    case x of
+        Just y ->
+            case y of
+                1 -> a
+                _ -> b
+
+        Nothing ->
+            c
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    parameter: (variable_pattern
+      (lower_name))
+    body: (case
+      subject: (variable
+        (lower_name))
+      (branch
+        pattern: (constructor_pattern
+          constructor: (constructor
+            (upper_name))
+          argument: (variable_pattern
+            (lower_name)))
+        body: (case
+          subject: (variable
+            (lower_name))
+          (branch
+            pattern: (literal_pattern
+              (integer))
+            body: (variable
+              (lower_name)))
+          (branch
+            pattern: (wildcard)
+            body: (variable
+              (lower_name)))))
+      (branch
+        pattern: (constructor_pattern
+          constructor: (constructor
+            (upper_name)))
+        body: (variable
+          (lower_name))))))
+
+====================
+blocks on one line and in brackets
+====================
+
+f x =
+    ( case x of A -> let a = 1 in a, [ if case x of _ -> True then 1 else 2 ] )
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    parameter: (variable_pattern
+      (lower_name))
+    body: (tuple
+      (case
+        subject: (variable
+          (lower_name))
+        (branch
+          pattern: (constructor_pattern
+            constructor: (constructor
+              (upper_name)))
+          body: (let
+            (value_declaration
+              name: (lower_name)
+              body: (integer))
+            body: (variable
+              (lower_name)))))
+      (list
+        (if
+          condition: (case
+            subject: (variable
+              (lower_name))
+            (branch
+              pattern: (wildcard)
+              body: (constructor
+                (upper_name))))
+          then: (integer)
+          else: (integer))))))
+
+====================
+let
+====================
+
+f =
+    let
+        a : Int
+        a =
+            1
+
+        ( b, _ ) =
+            c
+    in
+    a
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (let
+      (type_annotation
+        name: (lower_name)
+        type: (type_name
+          (upper_name)))
+      (value_declaration
+        name: (lower_name)
+        body: (integer))
+      (destructuring
+        pattern: (tuple_pattern
+          (variable_pattern
+            (lower_name))
+          (wildcard))
+        value: (variable
+          (lower_name)))
+      body: (variable
+        (lower_name)))))
+
+====================
+do
+====================
+
+f =
+    do
+        ( a, b ) <- c
+        let
+            d = a
+        let e = 1
+        in g e
+        if a
+        then b
+        else c
+        h
+            |> i
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (do
+      (bind
+        pattern: (tuple_pattern
+          (variable_pattern
+            (lower_name))
+          (variable_pattern
+            (lower_name)))
+        step: (variable
+          (lower_name)))
+      (do_let
+        (value_declaration
+          name: (lower_name)
+          body: (variable
+            (lower_name))))
+      (let
+        (value_declaration
+          name: (lower_name)
+          body: (integer))
+        body: (call
+          function: (variable
+            (lower_name))
+          argument: (variable
+            (lower_name))))
+      (if
+        condition: (variable
+          (lower_name))
+        then: (variable
+          (lower_name))
+        else: (variable
+          (lower_name)))
+      result: (binary
+        (variable
+          (lower_name))
+        (operator)
+        (variable
+          (lower_name))))))
