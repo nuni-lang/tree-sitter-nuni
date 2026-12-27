@@ -105,6 +105,27 @@ x = { r | a = 1, b = {} }
         value: (record)))))
 
 ====================
+a field without a value
+====================
+
+x = { r | a, b = 1 }
+
+---
+
+(source_file
+  (value_declaration
+    name: (lower_name)
+    body: (record_update
+      record: (variable
+        (lower_name))
+      (field
+        value: (variable
+          (lower_name)))
+      (field
+        name: (field_name)
+        value: (integer)))))
+
+====================
 a lambda goes on to the end
 ====================
 

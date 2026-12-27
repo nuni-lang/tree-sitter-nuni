@@ -324,7 +324,12 @@ module.exports = grammar({
 
     record: ($) => seq("{", optional(commas($.field)), "}"),
     record_update: ($) => seq("{", field("record", $.variable), "|", commas($.field), "}"),
-    field: ($) => seq(field("name", $._field_name), "=", field("value", $.expression)),
+    // `{ name }` is `{ name = name }`.
+    field: ($) =>
+      choice(
+        seq(field("name", $._field_name), "=", field("value", $.expression)),
+        field("value", $.variable),
+      ),
 
     if: ($) =>
       seq(
