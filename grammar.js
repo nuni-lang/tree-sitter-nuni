@@ -46,7 +46,7 @@ module.exports = grammar({
     none: () => [],
   },
 
-  // The start of a line of a `do` is a pattern only if `<-` follows it.
+  // The start of a line of a `do` and that of a condition is a pattern only if `<-` follows it.
   conflicts: ($) => [
     [$.variable, $.variable_pattern],
     [$._literal, $.literal_pattern],
@@ -55,6 +55,8 @@ module.exports = grammar({
     [$.record, $.record_pattern],
     [$._term, $.constructor_pattern],
     [$._term, $._applied_constructor_pattern],
+    [$.prefix_pattern, $._literal],
+    [$._negative_pattern, $._literal],
     // What stands before a type is its context only if `=>` follows it.
     [$.constraint, $.type_application],
     [$._upper_path, $.class_declaration],
@@ -225,12 +227,21 @@ module.exports = grammar({
 
     // Patterns
 
-    pattern: ($) => choice($._pattern_part, $.cons_pattern, $.as_pattern),
+    pattern: ($) => choice($._one_pattern, $.or_pattern),
+
+    or_pattern: ($) => seq($._one_pattern, repeat1(seq("|", $._one_pattern))),
+
+    _one_pattern: ($) => choice($._beginning, $.cons_pattern, $.as_pattern),
 
     as_pattern: ($) =>
-      seq(choice($._pattern_part, $.cons_pattern), "as", field("name", $.lower_name)),
+      seq(choice($._beginning, $.cons_pattern), "as", field("name", $.lower_name)),
 
-    cons_pattern: ($) => seq($._pattern_part, repeat1(seq("::", $._pattern_part))),
+    cons_pattern: ($) => seq($._beginning, repeat1(seq("::", $._beginning))),
+
+    // How a text begins, and a name for the rest of it.
+    _beginning: ($) => choice($._pattern_part, $.prefix_pattern),
+    prefix_pattern: ($) =>
+      seq(field("prefix", $.string), "++", field("rest", choice($.variable_pattern, $.wildcard))),
 
     _pattern_part: ($) =>
       choice($._pattern_term, alias($._applied_constructor_pattern, $.constructor_pattern)),
@@ -238,7 +249,10 @@ module.exports = grammar({
     _applied_constructor_pattern: ($) =>
       seq(field("constructor", $.constructor), repeat1(field("argument", $._pattern_term))),
 
-    _pattern_term: ($) => choice($.variable_pattern, $._destructured),
+    // No declaration can begin with a `-`, so a negative number is not in `_destructured`: the scanner would be
+    // asked for one there, and would find the start of that declaration once more.
+    _pattern_term: ($) =>
+      choice($.variable_pattern, $._destructured, alias($._negative_pattern, $.literal_pattern)),
 
     // A pattern that is no name alone.
     _destructured: ($) =>
@@ -257,11 +271,19 @@ module.exports = grammar({
     wildcard: () => "_",
     constructor_pattern: ($) => field("constructor", $.constructor),
     literal_pattern: ($) => choice($.integer, $.string, $.char),
+    _negative_pattern: ($) =>
+      seq(alias(choice($._negation, $._argument_negation), "-"), $.integer),
     unit_pattern: () => seq("(", ")"),
     parenthesized_pattern: ($) => seq("(", $.pattern, ")"),
     tuple_pattern: ($) => seq("(", $.pattern, repeat1(seq(",", $.pattern)), ")"),
     list_pattern: ($) => seq("[", optional(commas($.pattern)), "]"),
-    record_pattern: ($) => seq("{", optional(commas($.variable_pattern)), "}"),
+    record_pattern: ($) => seq("{", optional(commas($.field_pattern)), "}"),
+    // `{ name }` is `{ name = name }`, as in a record.
+    field_pattern: ($) =>
+      choice(
+        seq(field("name", $._field_name), "=", field("pattern", $.pattern)),
+        field("pattern", $.variable_pattern),
+      ),
 
     // Expressions
 
@@ -273,7 +295,7 @@ module.exports = grammar({
     binary: ($) =>
       seq($._operand, repeat(seq($.operator, $._operand)), $.operator, choice($._operand, $._open_ended)),
 
-    operator: ($) => choice($._operator, "::"),
+    operator: ($) => choice($._operator, "::", "++"),
 
     _operand: ($) => choice($._term, $.negation, $.call),
 
@@ -341,7 +363,15 @@ module.exports = grammar({
       ),
 
     case: ($) => seq("case", field("subject", $.expression), "of", orUnfinished($, block($, $.branch))),
-    branch: ($) => seq(field("pattern", $.pattern), "->", field("body", orUnfinished($, $.expression))),
+    branch: ($) =>
+      seq(
+        field("pattern", $.pattern),
+        optional($.guard),
+        "->",
+        field("body", orUnfinished($, $.expression)),
+      ),
+    guard: ($) => seq("if", commas(choice(field("condition", $.expression), $.match))),
+    match: ($) => seq(field("pattern", $.pattern), "<-", field("value", $.expression)),
 
     let: ($) => 
       seq(

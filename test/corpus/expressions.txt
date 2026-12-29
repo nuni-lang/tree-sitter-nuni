@@ -147,11 +147,128 @@ x = f <| \( a, b ) { c } -> a + b
           (variable_pattern
             (lower_name)))
         parameter: (record_pattern
-          (variable_pattern
-            (lower_name)))
+          (field_pattern
+            pattern: (variable_pattern
+              (lower_name))))
         body: (binary
           (variable
             (lower_name))
           (operator)
           (variable
             (lower_name)))))))
+
+==================
+several patterns, beginnings, negative numbers and fields
+==================
+
+f x =
+    case x of
+        Circle n | Square n -> n
+        { method = Get | Head, path } -> 1
+        "add " ++ name -> 2
+        -1 | 2 -> 3
+
+---
+
+(source_file
+  (value_declaration
+    (lower_name)
+    (variable_pattern
+      (lower_name))
+    (case
+      (variable
+        (lower_name))
+      (branch
+        (or_pattern
+          (constructor_pattern
+            (constructor
+              (upper_name))
+            (variable_pattern
+              (lower_name)))
+          (constructor_pattern
+            (constructor
+              (upper_name))
+            (variable_pattern
+              (lower_name))))
+        (variable
+          (lower_name)))
+      (branch
+        (record_pattern
+          (field_pattern
+            (field_name)
+            (or_pattern
+              (constructor_pattern
+                (constructor
+                  (upper_name)))
+              (constructor_pattern
+                (constructor
+                  (upper_name)))))
+          (field_pattern
+            (variable_pattern
+              (lower_name))))
+        (integer))
+      (branch
+        (prefix_pattern
+          (string)
+          (variable_pattern
+            (lower_name)))
+        (integer))
+      (branch
+        (or_pattern
+          (literal_pattern
+            (integer))
+          (literal_pattern
+            (integer)))
+        (integer)))))
+
+==================
+conditions
+==================
+
+f x =
+    case x of
+        n if n >= 90 -> 1
+        [ id ] if Just n <- g id, n > 0 -> 2
+
+---
+
+(source_file
+  (value_declaration
+    (lower_name)
+    (variable_pattern
+      (lower_name))
+    (case
+      (variable
+        (lower_name))
+      (branch
+        (variable_pattern
+          (lower_name))
+        (guard
+          (binary
+            (variable
+              (lower_name))
+            (operator)
+            (integer)))
+        (integer))
+      (branch
+        (list_pattern
+          (variable_pattern
+            (lower_name)))
+        (guard
+          (match
+            (constructor_pattern
+              (constructor
+                (upper_name))
+              (variable_pattern
+                (lower_name)))
+            (call
+              (variable
+                (lower_name))
+              (variable
+                (lower_name))))
+          (binary
+            (variable
+              (lower_name))
+            (operator)
+            (integer)))
+        (integer)))))

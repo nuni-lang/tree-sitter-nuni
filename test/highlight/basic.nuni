@@ -41,3 +41,21 @@ type =
 --                     ^ operator
 --                        ^ string
 --                         ^ string.escape
+
+
+route : Request -> Int
+route request =
+    case request of
+        { method = Get | Head, path = "/add " ++ name } if Just n <- find name, n > -1 -> n
+--        ^ property
+--                 ^ constructor
+--                     ^ operator
+--                             ^ property
+--                                            ^ operator
+--                                               ^ variable.parameter
+--                                                      ^ keyword
+--                                                         ^ constructor
+--                                                              ^ variable.parameter
+--                                                                ^ operator
+--                                                                                  ^ operator
+        _ -> 0
